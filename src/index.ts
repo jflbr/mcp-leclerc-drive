@@ -108,12 +108,12 @@ server.tool(
   "Ajoute un produit au panier. Utilise l'id retourné par search_product.",
   {
     product_id: z.string().describe("Identifiant produit (champ id de search_product)"),
-    quantity: z.number().int().positive().default(1).describe("Quantité à ajouter"),
+    quantity: z.number().int().positive().default(1).describe("Quantité à ajouter à celle déjà au panier"),
   },
   async ({ product_id, quantity }) => {
     try {
       const cart = await client.addToCart(product_id, quantity);
-      return asText(`Ajouté.\n\n${formatCart(cart)}`);
+      return asText(`${cart.warning ?? "Ajouté."}\n\n${formatCart(cart)}`);
     } catch (err) {
       return asError(err);
     }
@@ -127,7 +127,7 @@ server.tool(
   async ({ product_id }) => {
     try {
       const cart = await client.removeFromCart(product_id);
-      return asText(`Retiré.\n\n${formatCart(cart)}`);
+      return asText(`${cart.warning ?? "Retiré."}\n\n${formatCart(cart)}`);
     } catch (err) {
       return asError(err);
     }
@@ -144,7 +144,7 @@ server.tool(
   async ({ product_id, quantity }) => {
     try {
       const cart = await client.updateQuantity(product_id, quantity);
-      return asText(`Quantité mise à jour.\n\n${formatCart(cart)}`);
+      return asText(`${cart.warning ?? "Quantité mise à jour."}\n\n${formatCart(cart)}`);
     } catch (err) {
       return asError(err);
     }

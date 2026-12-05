@@ -171,11 +171,26 @@ export class LeclercClient {
 
   // ---- Cart mutations ----------------------------------------------------
 
-  private async mutate(
-    productId: string,
-    quantity: number,
-    action: number,
-  ): Promise<Cart> {
+  /** Tail of the mutation queue (see {@link exclusive}). */
+  private cartQueue: Promise<unknown> = Promise.resolve();
+
+  /**
+   * Run one cart operation at a time. The throttler only serializes single
+   * requests; without this, two concurrent adds would both read the same
+   * starting quantity and one of them would be lost.
+   */
+  private exclusive<T>(op: () => Promise<T>): Promise<T> {
+    const run = this.cartQueue.then(op);
+    this.cartQueue = run.catch(() => undefined);
+    return run;
+  }
+
+  /**
+   * Set a line to `quantity` (an absolute target), then re-read the cart: the
+   * mutation response only describes the affected line, and its HTTP 200 doesn't
+   * say whether the requested quantity was applied.
+   */
+  private async setQuantity(productId: string, quantity: number, action: number): Promise<Cart> {
     const payload = {
       eTypeAction: action,
       iIdProduit: String(productId),
@@ -195,39 +210,55 @@ export class LeclercClient {
     );
     if (!res.ok) throw new Error(`Cart HTTP ${res.status} (${res.statusText})`);
     const text = await res.text();
-    let events: CartEvent[];
     try {
-      events = JSON.parse(text);
+      JSON.parse(text);
     } catch (err) {
       throw new Error(
         `Unexpected cart response (not JSON): ${(err as Error).message}. ` +
           `First chars: ${text.slice(0, 120)}`,
       );
     }
-    return this.cartFromEvents(events);
+
+    let cart: Cart;
+    try {
+      cart = await this.getCart();
+    } catch (err) {
+      // Say that the change went out, so the caller checks before repeating it.
+      throw new Error(
+        `Modification envoyée, mais la relecture du panier a échoué : ${(err as Error).message} ` +
+          `Vérifie le panier (get_cart) avant de recommencer.`,
+      );
+    }
+    const actual = quantityOf(cart, productId);
+    if (actual === quantity) return cart;
+    return {
+      ...cart,
+      warning:
+        `Quantité non appliquée pour le produit ${productId} : ${quantity} demandé(s), ` +
+        `${actual} dans le panier (stock insuffisant ou quantité maximale atteinte ?).`,
+    };
   }
 
+  /** Add `quantity` units on top of what the cart already holds. */
   async addToCart(productId: string, quantity: number): Promise<Cart> {
-    return this.mutate(productId, quantity, ACTION_ADD);
+    return this.exclusive(async () => {
+      const current = quantityOf(await this.getCart(), productId);
+      return this.setQuantity(productId, current + quantity, ACTION_ADD);
+    });
   }
 
   async removeFromCart(productId: string): Promise<Cart> {
-    return this.mutate(productId, 0, ACTION_SUB);
+    return this.exclusive(() => this.setQuantity(productId, 0, ACTION_SUB));
   }
 
   async updateQuantity(productId: string, quantity: number): Promise<Cart> {
     if (quantity <= 0) return this.removeFromCart(productId);
-    // Direction matters: action 1 increases, action 2 decreases. We read the
-    // current quantity to choose, since iQuantite is an absolute target.
-    const current = await this.currentQuantity(productId);
-    const action = quantity >= current ? ACTION_ADD : ACTION_SUB;
-    return this.mutate(productId, quantity, action);
-  }
-
-  private async currentQuantity(productId: string): Promise<number> {
-    const cart = await this.getCart();
-    const line = cart.items.find((i) => i.product.id === String(productId));
-    return line?.quantity ?? 0;
+    return this.exclusive(async () => {
+      // The site sends 1 to increase and 2 to decrease, so read the current quantity.
+      const current = quantityOf(await this.getCart(), productId);
+      const action = quantity >= current ? ACTION_ADD : ACTION_SUB;
+      return this.setQuantity(productId, quantity, action);
+    });
   }
 
   // ---- Cart read ---------------------------------------------------------
@@ -268,38 +299,12 @@ export class LeclercClient {
       storeId: this.store.current().storeId,
     };
   }
-
-  /** Build a Cart from a mutation event array (see capture doc §2). */
-  private cartFromEvents(events: CartEvent[]): Cart {
-    const items: CartItem[] = [];
-    let total = 0;
-    let itemCount = 0;
-    for (const e of events) {
-      const id = String(e.sIdUnique ?? "");
-      const el = e.objElement ?? {};
-      if (id.startsWith("Panier")) {
-        total = num(el.rTotalAPayer) ?? parseEuro(el.sTotalAPayer) ?? total;
-        itemCount = num(el.iQuantitePanier) ?? itemCount;
-      } else if (id.startsWith("Produit") && el.sType === "Produit") {
-        const qty = num(el.iQuantitePanier) ?? 0;
-        if (qty > 0) {
-          const product = mapProduct(el as RawProduct);
-          const lineTotal =
-            num(el.rTotalAPayer) ?? parseEuro(el.sTotalAPayer) ?? round2(product.price * qty);
-          items.push({ product, quantity: qty, lineTotal });
-        }
-      }
-    }
-    return { items, itemCount, total: round2(total), storeId: this.store.current().storeId };
-  }
 }
 
 // ---- Helpers -------------------------------------------------------------
 
-interface CartEvent {
-  eTypeEvenement?: number;
-  sIdUnique?: string;
-  objElement?: Record<string, unknown> & Partial<RawProduct>;
+function quantityOf(cart: Cart, productId: string): number {
+  return cart.items.find((i) => i.product.id === String(productId))?.quantity ?? 0;
 }
 
 function mapProduct(rp: RawProduct): Product {

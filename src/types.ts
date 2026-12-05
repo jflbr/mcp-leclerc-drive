@@ -39,4 +39,6 @@ export interface Cart {
   /** Sum of all line totals, in euros. */
   total: number;
   storeId: string;
+  /** Set after a mutation the backend didn't apply as requested. */
+  warning?: string;
 }
