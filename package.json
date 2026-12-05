@@ -19,14 +19,16 @@
     "smoke": "node scripts/smoke-test.mjs",
     "typecheck": "tsc --noEmit && tsc -p ui/tsconfig.json",
     "prepublishOnly": "npm run build",
-    "check:cart": "node scripts/cart-check.mjs",
+    "check:a2ui": "node scripts/a2ui-check.mjs",
     "check:images": "node scripts/images-check.mjs",
+    "package:plugin": "bash scripts/package-plugin.sh",
+    "zip": "npm run package:plugin",
     "build:ui": "node scripts/build-ui.mjs",
     "gen:catalog": "node scripts/gen-catalog.mjs",
-    "check:a2ui": "node scripts/a2ui-check.mjs",
-    "check:app": "node scripts/mcp-app-check.mjs",
     "check:ui": "node scripts/ui-test.mjs",
-    "check": "npm run typecheck && npm run build && npm run check:cart && npm run check:a2ui && npm run check:app && npm run check:ui"
+    "check": "npm run typecheck && npm run build && npm run check:cart && npm run check:a2ui && npm run check:app && npm run check:ui",
+    "check:app": "node scripts/mcp-app-check.mjs",
+    "check:cart": "node scripts/cart-check.mjs"
   },
   "keywords": [
     "mcp",
@@ -52,8 +54,8 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
-    "typescript": "^5.6.0",
     "esbuild-wasm": "^0.28.2",
+    "typescript": "^5.6.0",
     "@a2ui/react": "^0.16.1",
     "@a2ui/web_core": "^0.16.1",
     "react": "^19.0.0",

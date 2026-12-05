@@ -1,0 +1,14 @@
+{
+  "name": "leclerc-drive-plugins",
+  "owner": { "name": "skunkobi" },
+  "description": "Plugins for ordering groceries on E.Leclerc Drive from Claude",
+  "plugins": [
+    {
+      "name": "leclerc-drive",
+      "source": "./plugins/leclerc-drive",
+      "description": "Search E.Leclerc Drive products, manage your cart and pick your store, with product cards rendered via A2UI",
+      "category": "shopping",
+      "tags": ["leclerc", "grocery", "courses", "drive", "mcp"]
+    }
+  ]
+}

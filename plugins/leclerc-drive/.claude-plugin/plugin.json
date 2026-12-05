@@ -1,0 +1,11 @@
+{
+  "name": "leclerc-drive",
+  "displayName": "E.Leclerc Drive",
+  "version": "0.4.0",
+  "description": "Search E.Leclerc Drive products, manage your cart and pick your store from Claude. Includes the mcp-leclerc-drive MCP server and a shopping skill.",
+  "author": { "name": "skunkobi" },
+  "homepage": "https://github.com/skunkobi/mcp-leclerc-drive",
+  "repository": "https://github.com/skunkobi/mcp-leclerc-drive",
+  "license": "MIT",
+  "keywords": ["leclerc", "leclerc-drive", "grocery", "courses", "mcp"]
+}
