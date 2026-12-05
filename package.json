@@ -22,7 +22,11 @@
     "check:cart": "node scripts/cart-check.mjs",
     "check:images": "node scripts/images-check.mjs",
     "build:ui": "node scripts/build-ui.mjs",
-    "gen:catalog": "node scripts/gen-catalog.mjs"
+    "gen:catalog": "node scripts/gen-catalog.mjs",
+    "check:a2ui": "node scripts/a2ui-check.mjs",
+    "check:app": "node scripts/mcp-app-check.mjs",
+    "check:ui": "node scripts/ui-test.mjs",
+    "check": "npm run typecheck && npm run build && npm run check:cart && npm run check:a2ui && npm run check:app && npm run check:ui"
   },
   "keywords": [
     "mcp",
@@ -55,6 +59,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0"
+    "@types/react-dom": "^19.0.0",
+    "playwright-core": "^1.50.0"
   }
 }

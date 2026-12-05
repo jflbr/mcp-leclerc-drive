@@ -27,6 +27,10 @@ export interface LeclercConfig {
   /** Headless is detectable by DataDome — default false (a window opens). */
   headless: boolean;
 
+  // --- UI ---
+  /** Render results with the MCP App (A2UI grocery catalog): UI metadata, the ui:// resource and structuredContent. On by default. */
+  a2ui: boolean;
+
   // --- Product images ---
   /** Fetch thumbnails locally and return them as image content. On by default. */
   images: boolean;
@@ -83,6 +87,7 @@ export function loadConfig(): LeclercConfig {
       join(homedir(), ".mcp-leclerc-drive", "chrome"),
     chromePort: intEnv("LECLERC_CHROME_PORT", 9222),
     headless: boolEnv("LECLERC_HEADLESS", false),
+    a2ui: offSwitch("LECLERC_A2UI"),
     images: offSwitch("LECLERC_IMAGES"),
     imageCacheDir:
       process.env.LECLERC_IMAGE_CACHE_DIR?.trim() || join(homedir(), ".mcp-leclerc-drive", "images"),
