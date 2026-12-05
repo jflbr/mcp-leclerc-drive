@@ -86,12 +86,13 @@ you can tell which build is answering.
 ### From the marketplace (Claude Code)
 
 ```
-/plugin marketplace add skunkobi/mcp-leclerc-drive
+/plugin marketplace add jflbr/mcp-leclerc-drive
 /plugin install leclerc-drive@leclerc-drive-plugins
 ```
 
-This variant starts the **published npm package** (`npx -y mcp-leclerc-drive`),
-which can be older than this checkout.
+This variant runs `npx -y github:jflbr/mcp-leclerc-drive`, which builds the server from this
+fork's default branch. The first start is slow, and `npx` may keep serving a
+cached build after the branch changes.
 
 ## First use
 

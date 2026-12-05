@@ -2,7 +2,7 @@
   "mcpServers": {
     "leclerc-drive": {
       "command": "npx",
-      "args": ["-y", "mcp-leclerc-drive"]
+      "args": ["-y", "github:jflbr/mcp-leclerc-drive"]
     }
   }
 }

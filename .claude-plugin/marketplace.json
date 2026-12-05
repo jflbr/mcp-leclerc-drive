@@ -1,6 +1,6 @@
 {
   "name": "leclerc-drive-plugins",
-  "owner": { "name": "skunkobi" },
+  "owner": { "name": "jflbr" },
   "description": "Plugins for ordering groceries on E.Leclerc Drive from Claude",
   "plugins": [
     {

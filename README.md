@@ -4,6 +4,10 @@
 
 > 🟢 **v0.3 — working & DataDome-proof.** All tools are validated end-to-end against the live site. Requests run inside a **real Chrome driven over CDP**, so they pass DataDome's bot protection (which blocks headless clients and cookie-replay). You log into Leclerc Drive once in the window that opens; the session persists. See [`docs/api-capture.md`](docs/api-capture.md) for the reverse-engineered API.
 
+This is a fork of
+[skunkobi/mcp-leclerc-drive](https://github.com/skunkobi/mcp-leclerc-drive), the
+original server, with a card view, a Claude plugin and cart fixes.
+
 ## What it looks like
 
 Results are drawn as interactive cards where the host supports MCP Apps, and as
@@ -38,7 +42,6 @@ E.Leclerc Drive has no public API. Today the only way to automate it is browser 
 - [x] All tools validated end-to-end against the live store
 - [x] Runtime store selection with persistence (`find_stores` / `set_store`)
 - [x] **v0.3: DataDome-proof via real-Chrome CDP driving** (beats active bot-challenge that killed cookie-replay) ✅
-- [x] Published to npm + MCP registry
 - [ ] Checkout / delivery-slot booking
 
 ## Requirements
@@ -49,7 +52,7 @@ E.Leclerc Drive has no public API. Today the only way to automate it is browser 
 ## Install (development)
 
 ```bash
-git clone https://github.com/skunkobi/mcp-leclerc-drive.git
+git clone https://github.com/jflbr/mcp-leclerc-drive.git
 cd mcp-leclerc-drive
 npm install
 npm run build
@@ -119,11 +122,12 @@ the host.
 
 ### Claude Desktop / Claude Code (`mcp` config)
 
-Install straight from npm — no clone needed:
+Install straight from GitHub, no clone needed (the first start builds the
+server, so it takes longer):
 
 ```bash
 # Claude Code
-claude mcp add leclerc-drive -- npx -y mcp-leclerc-drive
+claude mcp add leclerc-drive -- npx -y github:jflbr/mcp-leclerc-drive
 ```
 
 Or in a Claude Desktop config:
@@ -133,7 +137,7 @@ Or in a Claude Desktop config:
   "mcpServers": {
     "leclerc-drive": {
       "command": "npx",
-      "args": ["-y", "mcp-leclerc-drive"]
+      "args": ["-y", "github:jflbr/mcp-leclerc-drive"]
     }
   }
 }
@@ -148,11 +152,11 @@ See the **[plugin guide](plugins/leclerc-drive/README.md)** for screenshots,
 install steps, where it works and troubleshooting.
 
 The repo is also a Claude Code plugin marketplace. The plugin bundles the MCP
-server (launched with `npx -y mcp-leclerc-drive`) and a `leclerc-drive-shopping`
+server (launched with `npx -y github:jflbr/mcp-leclerc-drive`) and a `leclerc-drive-shopping`
 skill that teaches Claude the store → search → cart workflow:
 
 ```
-/plugin marketplace add skunkobi/mcp-leclerc-drive
+/plugin marketplace add jflbr/mcp-leclerc-drive
 /plugin install leclerc-drive@leclerc-drive-plugins
 ```
 
@@ -276,8 +280,7 @@ wire it in. Good first issues are listed in the status checklist above.
 
 Feedback, bug reports, and ideas are very welcome.
 
-- **Issues / PRs:** [open an issue](https://github.com/skunkobi/mcp-leclerc-drive/issues) on the repo.
-- **Email:** alexandreyagoubi@gmail.com
+- **Pull requests:** [on this fork](https://github.com/jflbr/mcp-leclerc-drive/pulls).
 
 ## Disclaimer
 

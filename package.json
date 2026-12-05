@@ -1,7 +1,7 @@
 {
   "name": "mcp-leclerc-drive",
   "version": "0.4.0",
-  "mcpName": "io.github.skunkobi/leclerc-drive",
+  "mcpName": "io.github.jflbr/leclerc-drive",
   "description": "MCP server for E.Leclerc Drive — search products, manage cart, and order groceries from Claude",
   "type": "module",
   "bin": {
@@ -18,7 +18,7 @@
     "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
     "smoke": "node scripts/smoke-test.mjs",
     "typecheck": "tsc --noEmit && tsc -p ui/tsconfig.json",
-    "prepublishOnly": "npm run build",
+    "prepare": "npm run build",
     "check:a2ui": "node scripts/a2ui-check.mjs",
     "check:images": "node scripts/images-check.mjs",
     "package:plugin": "bash scripts/package-plugin.sh",
@@ -42,7 +42,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/skunkobi/mcp-leclerc-drive.git"
+    "url": "git+https://github.com/jflbr/mcp-leclerc-drive.git"
   },
   "engines": {
     "node": ">=22"

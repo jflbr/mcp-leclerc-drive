@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.skunkobi/leclerc-drive",
+  "name": "io.github.jflbr/leclerc-drive",
   "description": "MCP server for E.Leclerc Drive — search products, manage cart, and order groceries from Claude",
   "repository": {
-    "url": "https://github.com/skunkobi/mcp-leclerc-drive",
+    "url": "https://github.com/jflbr/mcp-leclerc-drive",
     "source": "github"
   },
   "version": "0.4.0",
