@@ -27,6 +27,20 @@ export interface LeclercConfig {
   /** Headless is detectable by DataDome — default false (a window opens). */
   headless: boolean;
 
+  // --- UI ---
+  /** Render results with the MCP App (A2UI grocery catalog): UI metadata, the ui:// resource and structuredContent. On by default. */
+  a2ui: boolean;
+
+  // --- Product images ---
+  /** Fetch thumbnails locally and return them as image content. On by default. */
+  images: boolean;
+  /** Directory of the on-disk image cache. */
+  imageCacheDir: string;
+  /** Max images attached to one tool result. */
+  imageMax: number;
+  /** Skip images larger than this many bytes. */
+  imageMaxBytes: number;
+
   // --- Anti-strike (DataDome) throttling ---
   /** Minimum delay between two requests, in ms. */
   minIntervalMs: number;
@@ -51,6 +65,15 @@ function boolEnv(name: string, fallback: boolean): boolean {
   return raw === "1" || raw === "true" || raw === "yes";
 }
 
+/**
+ * Opt-out flag: anything other than an explicit off value (including an
+ * unresolved "${...}" placeholder from a plugin host) keeps the default.
+ */
+function offSwitch(name: string): boolean {
+  const raw = process.env[name]?.trim().toLowerCase();
+  return !(raw === "0" || raw === "false" || raw === "no" || raw === "off");
+}
+
 const DEFAULT_STORE_ID = "053701";
 const DEFAULT_HOST = "fd9-courses.leclercdrive.fr";
 
@@ -64,6 +87,12 @@ export function loadConfig(): LeclercConfig {
       join(homedir(), ".mcp-leclerc-drive", "chrome"),
     chromePort: intEnv("LECLERC_CHROME_PORT", 9222),
     headless: boolEnv("LECLERC_HEADLESS", false),
+    a2ui: offSwitch("LECLERC_A2UI"),
+    images: offSwitch("LECLERC_IMAGES"),
+    imageCacheDir:
+      process.env.LECLERC_IMAGE_CACHE_DIR?.trim() || join(homedir(), ".mcp-leclerc-drive", "images"),
+    imageMax: intEnv("LECLERC_IMAGE_MAX", 8),
+    imageMaxBytes: intEnv("LECLERC_IMAGE_MAX_BYTES", 150_000),
     minIntervalMs: intEnv("LECLERC_MIN_INTERVAL_MS", 1000),
     jitterMs: intEnv("LECLERC_JITTER_MS", 400),
     maxRetries: intEnv("LECLERC_MAX_RETRIES", 3),

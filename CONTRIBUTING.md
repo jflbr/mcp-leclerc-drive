@@ -37,7 +37,7 @@ Prerequisites: **Node 18+**, and **Chrome logged into Leclerc Drive** (the tool
 borrows that session for auth).
 
 ```bash
-git clone https://github.com/skunkobi/mcp-leclerc-drive.git
+git clone https://github.com/jflbr/mcp-leclerc-drive.git
 cd mcp-leclerc-drive
 npm install
 npm run build        # or: npm run dev   (tsc --watch)
