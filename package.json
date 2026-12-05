@@ -18,7 +18,8 @@
     "smoke": "node scripts/smoke-test.mjs",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build",
-    "check:cart": "node scripts/cart-check.mjs"
+    "check:cart": "node scripts/cart-check.mjs",
+    "check:images": "node scripts/images-check.mjs"
   },
   "keywords": [
     "mcp",
