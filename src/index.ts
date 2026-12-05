@@ -72,6 +72,14 @@ const lastFound = new Map<string, FoundStore>();
 const server = new McpServer({
   name: "mcp-leclerc-drive",
   version: pkg.version,
+}, {
+  instructions:
+    "Ajout au panier : cherche d'abord avec lookup_product (rien n'est affiché). " +
+    "Si un seul produit correspond clairement à la demande, appelle add_to_cart, sans search_product. " +
+    "Si plusieurs produits sont plausibles, appelle search_product pour afficher le choix, " +
+    "n'ajoute rien et demande à l'utilisateur de choisir. " +
+    "N'appelle jamais search_product et add_to_cart pour la même demande : le bouton « Ajouter » " +
+    "de la liste ajouterait le produit une deuxième fois.",
 });
 
 function formatProduct(p: Product): string {
@@ -232,11 +240,32 @@ function asError(err: unknown) {
 
 const searchInput = { query: z.string().describe("Termes de recherche, ex. 'lait demi-écrémé bio'") };
 
+server.registerTool(
+  "lookup_product",
+  {
+    description:
+      "Recherche des produits sans rien afficher à l'utilisateur. À utiliser pour trouver l'id " +
+      "avant add_to_cart, ou pour comparer. Si plusieurs produits sont plausibles pour un ajout, " +
+      "appelle ensuite search_product pour laisser l'utilisateur choisir.",
+    inputSchema: searchInput,
+  },
+  async ({ query }) => {
+    try {
+      const products = await client.searchProducts(query);
+      if (products.length === 0) return asText(`Aucun produit trouvé pour « ${query} ».`);
+      return asText(products.map(formatProduct).join("\n"));
+    } catch (err) {
+      return asError(err);
+    }
+  },
+);
+
 uiTool(
   "search_product",
-  "Recherche des produits dans le catalogue Leclerc Drive du magasin configuré. " +
-    "Retourne label, prix, prix au kilo/litre, Nutri-Score, disponibilité et l'id " +
-    "à utiliser pour add_to_cart.",
+  "Affiche à l'utilisateur une liste de produits avec des boutons « Ajouter », pour qu'il " +
+    "choisisse. Ne l'utilise pas quand tu ajoutes toi-même un produit (utilise lookup_product), " +
+    "et n'appelle pas add_to_cart ensuite tant que l'utilisateur n'a pas choisi. " +
+    "Retourne label, prix, prix au kilo/litre, Nutri-Score, disponibilité et id.",
   searchInput,
   async ({ query }) => {
     try {
@@ -258,9 +287,9 @@ uiTool(
 
 uiTool(
   "add_to_cart",
-  "Ajoute un produit au panier. Utilise l'id retourné par search_product.",
+  "Ajoute un produit au panier. Utilise l'id retourné par lookup_product (ou search_product).",
   {
-    product_id: z.string().describe("Identifiant produit (champ id de search_product)"),
+    product_id: z.string().describe("Identifiant produit (champ id de lookup_product ou search_product)"),
     quantity: z.number().int().positive().default(1).describe("Quantité à ajouter à celle déjà au panier"),
   },
   async ({ product_id, quantity }) => {

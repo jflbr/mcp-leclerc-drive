@@ -17,7 +17,7 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const entry = resolve(process.argv[2] ?? resolve(root, "dist/index.js"));
 const UI_TOOLS = ["search_product", "add_to_cart", "remove_from_cart", "update_quantity", "get_cart", "find_stores"];
-const PLAIN_TOOLS = ["set_store", "get_store"];
+const PLAIN_TOOLS = ["lookup_product", "set_store", "get_store"];
 
 async function session(env, fn) {
   const client = new Client({ name: "mcp-app-check", version: "1.0.0" });
