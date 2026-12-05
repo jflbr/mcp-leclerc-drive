@@ -8,18 +8,21 @@
     "mcp-leclerc-drive": "dist/index.js"
   },
   "files": [
-    "dist"
+    "dist",
+    "catalogs"
   ],
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && npm run build:ui",
     "dev": "tsc --watch",
     "start": "node dist/index.js",
     "inspect": "npx @modelcontextprotocol/inspector node dist/index.js",
     "smoke": "node scripts/smoke-test.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p ui/tsconfig.json",
     "prepublishOnly": "npm run build",
     "check:cart": "node scripts/cart-check.mjs",
-    "check:images": "node scripts/images-check.mjs"
+    "check:images": "node scripts/images-check.mjs",
+    "build:ui": "node scripts/build-ui.mjs",
+    "gen:catalog": "node scripts/gen-catalog.mjs"
   },
   "keywords": [
     "mcp",
@@ -40,10 +43,18 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
-    "zod": "^3.23.8"
+    "zod": "^3.23.8",
+    "@modelcontextprotocol/ext-apps": "^1.7.5"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "esbuild-wasm": "^0.28.2",
+    "@a2ui/react": "^0.16.1",
+    "@a2ui/web_core": "^0.16.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0"
   }
 }
