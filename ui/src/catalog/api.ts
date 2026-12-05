@@ -28,7 +28,7 @@ const { DynamicString, DynamicNumber, DynamicBoolean, Action, ChildList } = Comm
 
 /** Catalog id: a resolvable URL of the generated catalog document. */
 export const GROCERY_CATALOG_ID =
-  "https://raw.githubusercontent.com/skunkobi/mcp-leclerc-drive/main/catalogs/leclerc-grocery/v1/catalog.json";
+  "https://raw.githubusercontent.com/jflbr/mcp-leclerc-drive/main/catalogs/leclerc-grocery/v1/catalog.json";
 
 /** Basic Catalog components this catalog re-exports for layout and text. */
 export const BASIC_PRIMITIVES = ["Text", "Icon", "Image", "Row", "Column", "List", "Divider"] as const;

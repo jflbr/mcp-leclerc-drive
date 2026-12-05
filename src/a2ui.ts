@@ -33,7 +33,7 @@ export const A2UI_VERSION = "1.0";
 export const A2UI_MIME_TYPE = "application/a2ui+json";
 /** Id of the plugin's own catalog (must match `GROCERY_CATALOG_ID` in ui/src/catalog/api.ts). */
 export const GROCERY_CATALOG_ID =
-  "https://raw.githubusercontent.com/skunkobi/mcp-leclerc-drive/main/catalogs/leclerc-grocery/v1/catalog.json";
+  "https://raw.githubusercontent.com/jflbr/mcp-leclerc-drive/main/catalogs/leclerc-grocery/v1/catalog.json";
 
 type Dict = Record<string, unknown>;
 export interface A2uiComponent extends Dict {
