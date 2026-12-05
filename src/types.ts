@@ -23,6 +23,8 @@ export interface Product {
   available: boolean;
   /** Thumbnail image URL, when available. */
   imageUrl?: string;
+  /** How many of this product the cart already holds (omitted when none). */
+  cartQuantity?: number;
 }
 
 export interface CartItem {

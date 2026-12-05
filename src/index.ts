@@ -58,6 +58,7 @@ function formatProduct(p: Product): string {
     p.pricePerUnit ? `[${p.pricePerUnit}]` : null,
     p.nutriScore ? `Nutri-Score ${p.nutriScore}` : null,
     p.available ? null : "⚠️ indisponible",
+    p.cartQuantity ? `· déjà au panier : ${p.cartQuantity}` : null,
     `id=${p.id}`,
   ].filter(Boolean);
   return bits.join(" ");

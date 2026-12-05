@@ -78,4 +78,13 @@ failReads = false;
 browser.fetch = post;
 assert.deepEqual(quantities(await client.addToCart("2", 1)), { 2: 1 }, "the queue survives a failure");
 
+// Search: the page also embeds the cart, as full records and as label-less summaries.
+browser.fetch = async () =>
+  reply(
+    `init({"lstElements":[{"objElement":${JSON.stringify(record("7", 2))}}]});` +
+      `x = {"lstProduitsLight":[{"iIdProduit":1,"iQtePanier":5}],"lstProduits":[${JSON.stringify(record("1", 5))}]}`,
+  );
+const found = await client.searchProducts("pâtes");
+assert.deepEqual(found.map((p) => [p.id, p.cartQuantity]), [["7", 2]], "search ignores the embedded cart");
+
 console.log("cart client: ok");

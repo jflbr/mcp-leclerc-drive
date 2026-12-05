@@ -159,8 +159,12 @@ export class LeclercClient {
     // record (smallest object enclosing an `iIdProduit`) and map it.
     const seen = new Set<string>();
     const products: Product[] = [];
-    for (const rp of scanProductRecords(html)) {
+    // The page also embeds the cart: full records in `lstProduits` (not search
+    // results) and label-less summaries in `lstProduitsLight`. Skip both.
+    const cartArray = extractArrayNamed(html, "lstProduits");
+    for (const rp of scanProductRecords(cartArray ? html.replace(cartArray, "[]") : html)) {
       if (rp.sType && rp.sType !== "Produit") continue;
+      if (!rp.sLibelleLigne1) continue;
       const id = String(rp.iIdProduit);
       if (seen.has(id)) continue;
       seen.add(id);
@@ -319,6 +323,7 @@ function mapProduct(rp: RawProduct): Product {
     pricePerUnit: rp.sPrixParUniteDeMesure || undefined,
     available: (num(rp.iQteDisponible) ?? 0) > 0,
     imageUrl: rp.sUrlVignetteProduit || undefined,
+    cartQuantity: num(rp.iQuantitePanier) || undefined,
   };
 }
 
