@@ -9,3 +9,6 @@ dist/
 captures/
 *.har
 secrets.json
+
+# Built plugin zip (scripts/package-plugin.sh)
+*.plugin

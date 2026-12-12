@@ -231,6 +231,52 @@ export class ChromeSession {
     };
   }
 
+  /**
+   * Download a binary resource (an image) through the logged-in page using
+   * CDP `Network.loadNetworkResource`. Unlike `window.fetch` this is not
+   * subject to CORS, so cross-origin CDN hosts work; cookies still apply.
+   */
+  async fetchBinary(
+    baseUrl: string,
+    url: string,
+    maxBytes: number,
+  ): Promise<{ bytes: Buffer; contentType?: string } | null> {
+    await this.ensureLaunched();
+    await this.ensurePage(baseUrl);
+
+    const tree = await this.cdp("Page.getFrameTree");
+    const frameId = tree.result?.frameTree?.frame?.id;
+    if (!frameId) return null;
+
+    const r = await this.cdp("Network.loadNetworkResource", {
+      frameId,
+      url,
+      options: { disableCache: false, includeCredentials: true },
+    });
+    const res = r.result?.resource;
+    if (!res?.success || !res.stream) return null;
+
+    const chunks: Buffer[] = [];
+    let total = 0;
+    try {
+      for (;;) {
+        const c = await this.cdp("IO.read", { handle: res.stream, size: 65536 });
+        const v = c.result;
+        if (!v) break;
+        const chunk = Buffer.from(v.data ?? "", v.base64Encoded ? "base64" : "utf8");
+        total += chunk.length;
+        if (total > maxBytes) return null;
+        chunks.push(chunk);
+        if (v.eof) break;
+      }
+    } finally {
+      await this.cdp("IO.close", { handle: res.stream });
+    }
+    const headers: Record<string, string> = res.headers ?? {};
+    const ct = Object.entries(headers).find(([k]) => k.toLowerCase() === "content-type")?.[1];
+    return { bytes: Buffer.concat(chunks), contentType: ct };
+  }
+
   async close(): Promise<void> {
     try {
       this.ws?.close();

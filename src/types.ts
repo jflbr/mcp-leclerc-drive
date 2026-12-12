@@ -23,6 +23,8 @@ export interface Product {
   available: boolean;
   /** Thumbnail image URL, when available. */
   imageUrl?: string;
+  /** How many of this product the cart already holds (omitted when none). */
+  cartQuantity?: number;
 }
 
 export interface CartItem {
@@ -39,4 +41,6 @@ export interface Cart {
   /** Sum of all line totals, in euros. */
   total: number;
   storeId: string;
+  /** Set after a mutation the backend didn't apply as requested. */
+  warning?: string;
 }

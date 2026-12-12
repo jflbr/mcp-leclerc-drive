@@ -96,7 +96,10 @@ Single endpoint for all cart mutations. `op=1` constant.
   - `iQuantite`: the **new absolute target quantity** (NOT a delta).
   - **Remove** = `eTypeAction: 2`, `iQuantite: 0`. ✅ validated (cart went to 0).
   - `objContexteProvenanceArticle` is analytics context and is **optional** —
-    removals succeeded without it.
+    increases, decreases and removals succeed without it.
+  - Because the quantity is absolute, `eTypeAction: 1` with a *lower* target
+    **lowers** the line (checked 2026-11-29: 2 → 1). To add N units, read the
+    current quantity and send `current + N`.
 
 - **Response**: JSON array of events. Relevant ones, keyed by `sIdUnique`:
   - `Produit{id}` (`eTypeEvenement` 101/103/104): per-line state —
@@ -106,7 +109,13 @@ Single endpoint for all cart mutations. `op=1` constant.
     `iQuantitePanier` (total items), `rTotalAPayer`/`sTotalAPayer`,
     `sTotalHorsReductions`, `sMontantEconomies`, `fQuantiteDisponibleDepassee`.
 
-  → Read the `Panier{store}` event for the authoritative cart total after any op.
+  The response covers **only the affected line** (plus its aisle and the cart
+  totals), never the whole cart (checked 2026-11-29). The client re-reads the
+  cart (§3) after each mutation, which also shows whether the target quantity was
+  applied.
+
+  The site posts to `magasin-{noPL}/panier.aspx?op=1`; the
+  `magasin-{noPL}-{noPR}` form the client uses works too.
 
 ## 3. get_cart
 
@@ -158,8 +167,7 @@ set_store switch to any drive) — see below.
 
 ## Open items / to refine
 
-- Confirm `objContexteProvenanceArticle` can be fully omitted on **add** (only
-  verified omittable on remove).
+- Capture the response when an increase is refused (out of stock / max quantity).
 - Find a clean read-only cart endpoint if one exists (avoid HTML scrape).
 - DataDome cookie lifetime / refresh behaviour for long-lived sessions.
 - **Reverse-engineer the "switch drive" call** so `set_store` can rebind the
